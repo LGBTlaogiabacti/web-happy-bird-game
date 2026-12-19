@@ -4,6 +4,10 @@ A faithful static-browser port of **Happy Bird v2.4.1**, built with
 [Pygbag 0.9.3](https://github.com/pygame-web/pygbag) so the original
 Python + Pygame (pygame-ce) game runs in the browser through WebAssembly.
 
+- **Play online (GitHub Pages):** <https://lgbtlaogiabacti.github.io/web-happy-bird-game/>
+- **Source repository:** <https://github.com/LGBTlaogiabacti/web-happy-bird-game>
+- **Release with downloadable zip:** <https://github.com/LGBTlaogiabacti/web-happy-bird-game/releases/tag/v2.4.1-web>
+
 - **No game rewrite:** the v2.4.1 game code, assets, data tables and gameplay
   systems are reused; only the browser-facing I/O glue was adapted.
 - **Looks and behaves like the desktop/Android app:** the canvas fills the

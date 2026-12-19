@@ -29,6 +29,10 @@ All tests passed on the final build:
 | 5 | `test_autopilot.py` | Real gameplay driven by synthetic Space events: 3 pipes scored, game over, save + ghost replay written, restart, reload persistence | **PASS** |
 | 6 | `test_scaled.py` | Scaled viewport (1268×600 logical) real-click mapping, rotation while Shop is open, Power-Up run/pause/death/restart/classic return, 867×600 scaled mute/profile clicks | **PASS** |
 | 7 | `test_error.py` | Error overlay for a real Python startup failure (broken archive copy) and for a runtime `showHappyBirdError` call; reload button present | **PASS** |
+| 8 | Live GitHub Pages (`test_smoke2.py` and `test_autopilot.py` against the published URL) | The deployed GitHub Pages copy loads, unlocks audio, starts the game, plays to 3 pipes, saves, restarts and persists after reload | **PASS** |
+
+The whole suite can be re-run with one command: `bash tests/run_all.sh`
+(exit code 0 on the final build).
 
 Static checks: `HappyBird_Web_v2.4.1.zip` passes `unzip -t` (21 files);
 `site/index.html` has zero unrendered template placeholders and zero external
@@ -194,7 +198,34 @@ native SDL screenshots of the same source taken with dummy video drivers:
   and score popups all render with the original pixel art and layout.
 - Loading and start overlays fit all tested viewport sizes.
 
-### 3.9 Local request log
+### 3.9 Published GitHub Pages smoke test
+
+The site is published from the `gh-pages` branch (contents of `site/` at the
+branch root) at <https://lgbtlaogiabacti.github.io/web-happy-bird-game/>.
+HTTP checks on the live URL returned:
+
+- `/` → 200, `text/html`, 39,853 bytes
+- `/pygbag/cpython312/main.wasm` → 200, `application/wasm`, 13,447,111 bytes
+- `/game.tar.gz` → 200, `application/gzip`, 1,449,004 bytes
+- `/game.apk` → 200, `application/vnd.android.package-archive`, 1,527,206 bytes
+
+`test_smoke2.py` was run against the live URL with the same result as locally:
+
+```
+READY {'state': 'ready', 'w': 1280, 'h': 814, 'real_w': 1280, 'real_h': 814,
+       'best': 0, 'coins': 180, 'mode': 'classic', 'mixer': True,
+       'sounds': 56, 'sounds_total': 57}
+audio [{'state': 'running', 'time': 0.86, 'sr': 48000}]
+SMOKE OK
+```
+
+`test_autopilot.py` was also run against the live Pages URL and passed:
+6 flaps, score 3, game over, best 3, ghost replay 2,503 bytes, save 5,994
+bytes (+ `.bak`), achievements including `first_flight`, `uninvited_guest`
+and `the_last_light` (random events fired during the live run), restart to
+`ready`, and best 3 persisted after reload.
+
+### 3.10 Local request log
 
 With the site served locally, the server received only requests for:
 `/`, `/favicon.png`, `/game.tar.gz`, `/logo.png`,

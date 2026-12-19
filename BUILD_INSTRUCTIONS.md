@@ -108,8 +108,17 @@ files, and rebuild.
 
 ### GitHub Pages
 
+The repository already publishes the site from a `gh-pages` branch that
+contains exactly the contents of `site/` at its root:
+<https://lgbtlaogiabacti.github.io/web-happy-bird-game/>.
+
 - **Branch method:** publish the contents of `site/` to a `gh-pages` branch
-  and set Settings → Pages → Source to that branch (root).
+  and set Settings → Pages → Source to that branch (root). In this repository
+  that is produced with:
+  ```bash
+  git subtree split --prefix=site -b gh-pages
+  git push origin gh-pages
+  ```
 - **Actions method:** add a workflow that checks out the repo and uploads
   `output/web/site` (or `site`) with `actions/upload-pages-artifact`, then
   deploys with `actions/deploy-pages`.
