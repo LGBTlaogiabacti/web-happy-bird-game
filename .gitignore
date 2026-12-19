@@ -1,0 +1,11 @@
+# Local build tooling / intermediates
+.venv-pygbag/
+game/build/
+build.log
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+
+# The release archive is attached to GitHub Releases, not committed.
+HappyBird_Web_v2.4.1.zip

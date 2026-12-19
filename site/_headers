@@ -1,0 +1,35 @@
+# Netlify / Cloudflare Pages style response headers (optional).
+# Home page must always be revalidated so new builds are picked up.
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# The game archive changes whenever the build changes; keep its cache short.
+/game.tar.gz
+  Cache-Control: public, max-age=0, must-revalidate
+  Content-Type: application/gzip
+
+/game.apk
+  Cache-Control: public, max-age=0, must-revalidate
+
+/logo.png
+  Cache-Control: public, max-age=86400
+
+/favicon.png
+  Cache-Control: public, max-age=86400
+
+# Versioned Pygbag/CPython/Pygame WASM runtime - safe to cache for a long time.
+/pygbag/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/pygbag/cpython312/main.wasm
+  Content-Type: application/wasm
+  Cache-Control: public, max-age=31536000, immutable
+
+/pygbag/cpython312/main.data
+  Content-Type: application/octet-stream
+  Cache-Control: public, max-age=31536000, immutable
+
+/pygbag/*.js
+  Content-Type: text/javascript; charset=utf-8
