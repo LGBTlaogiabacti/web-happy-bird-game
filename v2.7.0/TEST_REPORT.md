@@ -232,10 +232,30 @@ native SDL screenshots of the same source taken with dummy video drivers:
 
 ### 3.9 Published GitHub Pages smoke test
 
-The site is published from the multi-version `gh-pages` branch at
-<https://lgbtlaogiabacti.github.io/web-happy-bird-game/v2.7.0/> (v2.4.1 remains at the root).
-Local full-suite results are recorded above. After deployment, the live URL is checked with
-`test_smoke2.py` and `test_autopilot.py`; see the repository release notes and upload log.
+Published from the multi-version `gh-pages` branch at
+<https://lgbtlaogiabacti.github.io/web-happy-bird-game/v2.7.0/> (v2.4.1 remains at the root;
+the landing page is `/versions.html`).
+
+Live `test_smoke2.py` result (headless Firefox against the published URL):
+
+```
+READY {'state': 'ready', 'w': 1280, 'h': 814, 'real_w': 1280, 'real_h': 814, 'best': 0, 'coins': 180, 'mode': 'classic', 'mixer': True, 'sounds': 56, 'sounds_total': 57} audio [{'state': 'running', 'time': 0.79, 'sr': 48000}]
+SMOKE OK
+```
+
+Live `test_autopilot.py` result:
+
+```
+READY: {"state": "ready", "w": 1280, "h": 814, "real_w": 1280, "real_h": 814, "best": 0, "coins": 180, "mode": "classic", "mixer": true, "sounds": 56, "sounds_total": 57, "skin": 0}
+AUTO: {'flaps': 6, 'states': 284, 'score': 3, 'stopFlap': True, 'done': True}
+AFTER FLIGHT: {"state": "over", "score": 3, "best": 3, "best_before": 0, "over_t": 0.2, "run_secs": 4.1, "pipes": 3}
+SAVE best= 3 pipes_total= 3 history0= {'n': 1, 'start': 1798466160.9, 'secs': 4.1, 'score': 3, 'ach': ['first_flight', 'no_wings'], 'best': True, 'mode': 'classic', 'coins': 15}
+KEYS: ['happybird.v2.7.0:happybird_ghost.json', 'happybird.v2.7.0:happybird_save.json', 'happybird.v2.7.0:happybird_save.json.bak'] {'happybird.v2.7.0:happybird_ghost.json': 2315, 'happybird.v2.7.0:happybird_save.json': 5782, 'happybird.v2.7.0:happybird_save.json.bak': 5782}
+AFTER RESTART KEY: ready score 0 best 3
+AFTER RELOAD: {'state': 'ready', 'best': 3, 'save_best': 3, 'coins': 250, 'mode': 'classic', 'skin': 0}
+KEYS after reload: ['happybird.v2.7.0:happybird_ghost.json', 'happybird.v2.7.0:happybird_save.json', 'happybird.v2.7.0:happybird_save.json.bak']
+AUTOPILOT TEST OK
+```
 
 ### 3.10 Local request log
 
