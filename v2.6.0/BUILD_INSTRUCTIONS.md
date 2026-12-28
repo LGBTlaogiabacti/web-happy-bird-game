@@ -120,6 +120,13 @@ contains exactly the contents of `site/` at its root:
   git subtree split --prefix=site -b gh-pages
   git push origin gh-pages
   ```
+
+> The published `gh-pages` branch now hosts all versions: v2.4.1 at the
+> root, each newer version under `v<ver>/` and a landing page at
+> `/versions.html`. To update a version, replace that version's folder in a
+> checkout of `gh-pages` with the contents of its `site/` (or use a
+> `gh-pages` worktree and copy `site-multiversion/` over it). The single-
+> version instructions above still apply when hosting one version on its own.
 - **Actions method:** add a workflow that checks out the repo and uploads
   `output/web/v2.6.0/site` (or `site`) with `actions/upload-pages-artifact`, then
   deploys with `actions/deploy-pages`.
