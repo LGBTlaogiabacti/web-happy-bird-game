@@ -1,11 +1,21 @@
 # Local build tooling / intermediates
 .venv-pygbag/
+v*/.venv-pygbag/
 game/build/
+v*/game/build/
 build.log
+v*/build.log
 __pycache__/
 *.pyc
 *.pyo
 .DS_Store
 
-# The release archive is attached to GitHub Releases, not committed.
-HappyBird_Web_v2.4.1.zip
+# Temporary Pygbag staging inside each version directory
+v*/game/site/
+
+# The release archives are attached to GitHub Releases, not committed.
+HappyBird_Web_v*.zip
+v*/HappyBird_Web_v*.zip
+
+# Multi-version Pages staging (derived from site/ and v*/site/)
+site-multiversion/

@@ -27,6 +27,25 @@ Python + Pygame (pygame-ce) game runs in the browser through WebAssembly.
 | --- | --- |
 | ![Ready screen in a wide window](docs/screenshots/web_menu_wide.png) | ![Ready screen in a portrait window](docs/screenshots/web_ready_portrait_window.png) |
 
+
+## Other web versions
+
+Each version is a separate static site with its own `localStorage` save namespace
+(`happybird.v<ver>`), so versions can be used side by side without sharing saves.
+
+| Version | Highlights | Play (GitHub Pages) | Project directory | Release |
+| --- | --- | --- | --- | --- |
+| v2.4.1 | Shop & Inventory audio update (this root site) | <https://lgbtlaogiabacti.github.io/web-happy-bird-game/> | root | [v2.4.1-web](https://github.com/LGBTlaogiabacti/web-happy-bird-game/releases/tag/v2.4.1-web) |
+| v2.5.0 | Online Content & Dynamic Cosmetics | <https://lgbtlaogiabacti.github.io/web-happy-bird-game/v2.5.0/> | `v2.5.0/` | [v2.5.0-web](https://github.com/LGBTlaogiabacti/web-happy-bird-game/releases/tag/v2.5.0-web) |
+| v2.6.0 | Audio Settings & Gameplay Loadout | <https://lgbtlaogiabacti.github.io/web-happy-bird-game/v2.6.0/> | `v2.6.0/` | [v2.6.0-web](https://github.com/LGBTlaogiabacti/web-happy-bird-game/releases/tag/v2.6.0-web) |
+| v2.7.0 | Performance & Smoothness | <https://lgbtlaogiabacti.github.io/web-happy-bird-game/v2.7.0/> | `v2.7.0/` | [v2.7.0-web](https://github.com/LGBTlaogiabacti/web-happy-bird-game/releases/tag/v2.7.0-web) |
+| v2.8.0 | Premium Interface | <https://lgbtlaogiabacti.github.io/web-happy-bird-game/v2.8.0/> | `v2.8.0/` | [v2.8.0-web](https://github.com/LGBTlaogiabacti/web-happy-bird-game/releases/tag/v2.8.0-web) |
+| v2.8.1 | Interface Refinement | <https://lgbtlaogiabacti.github.io/web-happy-bird-game/v2.8.1/> | `v2.8.1/` | [v2.8.1-web](https://github.com/LGBTlaogiabacti/web-happy-bird-game/releases/tag/v2.8.1-web) |
+
+The landing page is published at `/versions.html`; `site-multiversion/` is the
+staging tree for the `gh-pages` branch (v2.4.1 at the root, each newer version
+under `v<ver>/`).
+
 ## Play locally
 
 ```bash

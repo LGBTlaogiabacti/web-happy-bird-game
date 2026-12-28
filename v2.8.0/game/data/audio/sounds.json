@@ -1,0 +1,127 @@
+{
+  "version": "2.4.1",
+  "channels": {
+    "total": 16,
+    "ambient_start": 0,
+    "ambient_count": 3,
+    "critical_channel": 3,
+    "high_channels": [4, 5],
+    "sfx_start": 6
+  },
+  "groups": {
+    "shop": 1.0
+  },
+  "ambient_loops": {},
+  "cues": {
+    "shop_open": {
+      "category": "shop",
+      "group": "shop",
+      "files": ["audio/shop/shop_open.ogg"],
+      "volume": 0.55,
+      "cooldown": 0.06,
+      "priority": "low"
+    },
+    "shop_close": {
+      "category": "shop",
+      "group": "shop",
+      "files": ["audio/shop/shop_close.ogg"],
+      "volume": 0.50,
+      "cooldown": 0.06,
+      "priority": "low"
+    },
+    "shop_click": {
+      "category": "shop",
+      "group": "shop",
+      "files": [
+        "audio/shop/shop_click.ogg",
+        "audio/shop/shop_click_02.ogg"
+      ],
+      "volume": 0.55,
+      "cooldown": 0.04,
+      "priority": "low"
+    },
+    "shop_tab": {
+      "category": "shop",
+      "group": "shop",
+      "files": ["audio/shop/shop_tab.ogg"],
+      "volume": 0.50,
+      "cooldown": 0.05,
+      "priority": "low"
+    },
+    "shop_back": {
+      "category": "shop",
+      "group": "shop",
+      "files": ["audio/shop/shop_back.ogg"],
+      "volume": 0.50,
+      "cooldown": 0.05,
+      "priority": "low"
+    },
+    "shop_buy": {
+      "category": "shop",
+      "group": "shop",
+      "files": [
+        "audio/shop/shop_buy.ogg",
+        "audio/shop/shop_buy_02.ogg"
+      ],
+      "volume": 0.65,
+      "cooldown": 0.10,
+      "priority": "high"
+    },
+    "shop_deny": {
+      "category": "shop",
+      "group": "shop",
+      "files": ["audio/shop/shop_deny.ogg"],
+      "volume": 0.55,
+      "cooldown": 0.10,
+      "priority": "normal"
+    },
+    "shop_equip": {
+      "category": "shop",
+      "group": "shop",
+      "files": ["audio/shop/shop_equip.ogg"],
+      "volume": 0.60,
+      "cooldown": 0.06,
+      "priority": "normal"
+    },
+    "shop_unequip": {
+      "category": "shop",
+      "group": "shop",
+      "files": ["audio/shop/shop_unequip.ogg"],
+      "volume": 0.50,
+      "cooldown": 0.06,
+      "priority": "low"
+    },
+    "shop_craft": {
+      "category": "shop",
+      "group": "shop",
+      "files": ["audio/shop/shop_craft.ogg"],
+      "volume": 0.60,
+      "cooldown": 0.15,
+      "priority": "high"
+    },
+    "shop_reward": {
+      "category": "shop",
+      "group": "shop",
+      "files": ["audio/shop/shop_reward.ogg"],
+      "volume": 0.60,
+      "cooldown": 0.12,
+      "priority": "high"
+    },
+    "shop_jackpot": {
+      "category": "shop",
+      "group": "shop",
+      "files": ["audio/shop/shop_jackpot.ogg"],
+      "volume": 0.65,
+      "cooldown": 0.25,
+      "priority": "critical"
+    },
+    "shop_unlock": {
+      "category": "shop",
+      "group": "shop",
+      "files": ["audio/shop/shop_unlock.ogg"],
+      "volume": 0.65,
+      "cooldown": 0.20,
+      "priority": "critical"
+    }
+  }
+}

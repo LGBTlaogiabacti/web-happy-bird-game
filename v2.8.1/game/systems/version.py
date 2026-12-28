@@ -1,0 +1,10 @@
+"""Single source of truth for the version numbers the systems package needs.
+
+GAME_VERSION  the program (v2.8.1.py has the same string; a test keeps them equal). Used to decide whether downloaded
+              content is compatible (`minimum_game_version`).
+CONTENT_SCHEMA  the manifest/item schema this game understands. NOT the content version: that comes from the server
+              (e.g. game 2.5.0 can run content 2.5.3).
+"""
+GAME_VERSION = '2.8.1'
+UPDATE_NAME = 'Interface Refinement'
+CONTENT_SCHEMA = 1

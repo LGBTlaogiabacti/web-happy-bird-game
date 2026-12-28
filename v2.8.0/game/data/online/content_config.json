@@ -1,0 +1,14 @@
+{
+    "_readme": "Official content endpoint for Happy Bird v2.6.0. base_url is the HTTPS folder that contains manifest.json; public_key is the Ed25519 key the server signs manifests with (64 hex). Only change these values if you operate your own trusted content server. See docs/ONLINE_CONTENT_SETUP.md.",
+    "enabled": true,
+    "base_url": "https://happy-bird-server-content.netlify.app/content/",
+    "manifest_path": "manifest.json",
+    "signature_path": "signatures/manifest.sig",
+    "connect_timeout": 8,
+    "read_timeout": 20,
+    "max_retries": 3,
+    "auto_update": true,
+    "check_on_startup": true,
+    "public_key": "79664d2d1e01b760ac25ba51956ed3d75f6a06b0db079921eff6952846ddd83a",
+    "require_signature": true
+}
