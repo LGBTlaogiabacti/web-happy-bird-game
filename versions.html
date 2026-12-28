@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Bird — Web Versions</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 20px 48px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(180deg, #1b2b4b 0%, #243c63 55%, #2f4d7a 100%);
+    color: #eef3ff; min-height: 100vh;
+  }
+  header { max-width: 960px; margin: 0 auto 28px; text-align: center; }
+  h1 { margin: 0 0 6px; font-size: 2.1rem; letter-spacing: .02em; }
+  header p { margin: 0; color: #c7d6f2; }
+  .grid {
+    max-width: 960px; margin: 0 auto;
+    display: grid; gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  }
+  .card {
+    background: rgba(13, 24, 45, .72);
+    border: 2px solid rgba(255, 255, 255, .14);
+    border-radius: 14px; padding: 18px 18px 16px;
+    display: flex; flex-direction: column; gap: 10px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .22);
+  }
+  .card h2 { margin: 0; font-size: 1.35rem; color: #ffd75e; }
+  .card .tag {
+    display: inline-block; font-size: .72rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .06em;
+    background: #2e7d4f; color: #eafff2; border-radius: 999px;
+    padding: 3px 9px; margin-left: 6px; vertical-align: middle;
+  }
+  .card .tag.root { background: #385a99; color: #eef3ff; }
+  .card .summary { margin: 0; color: #d6e1f6; line-height: 1.45; font-size: .95rem; flex: 1; }
+  .card ul { margin: 0; padding-left: 18px; color: #bccde9; font-size: .88rem; line-height: 1.5; }
+  .card .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .card a.btn {
+    text-decoration: none; font-weight: 700; font-size: .9rem;
+    padding: 9px 14px; border-radius: 9px;
+    background: #f4b43a; color: #241a05;
+  }
+  .card a.btn:hover { filter: brightness(1.08); }
+  .card a.btn.secondary {
+    background: transparent; color: #cfe0ff; border: 1px solid rgba(255, 255, 255, .3);
+  }
+  footer { max-width: 960px; margin: 28px auto 0; text-align: center; color: #b6c6e2; font-size: .88rem; line-height: 1.6; }
+  footer a { color: #ffd75e; }
+  code { background: rgba(255,255,255,.1); padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Happy Bird — Web Edition</h1>
+  <p>Static browser builds (Pygbag 0.9.3 · pygame-ce WASM) · each version keeps its own browser saves</p>
+</header>
+
+<main class="grid">
+  <section class="card">
+    <h2>v2.8.1 <span class="tag">Latest</span></h2>
+    <p class="summary"><strong>Interface Refinement</strong> — notices no longer cover menu navigation, shared tabs and key hints, icon tooltips and shop polish. Gameplay unchanged.</p>
+    <ul>
+      <li>All v2.8.0 UI, v2.7.0 performance, v2.6.0 audio/loadout</li>
+      <li>Save namespace <code>happybird.v2.8.1</code></li>
+    </ul>
+    <div class="actions">
+      <a class="btn" href="v2.8.1/">Play v2.8.1</a>
+      <a class="btn secondary" href="https://github.com/LGBTlaogiabacti/web-happy-bird-game/releases/tag/v2.8.1-web">Download zip</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>v2.8.0</h2>
+    <p class="summary"><strong>Premium Interface</strong> — tabbed Settings, shared menu look, screen transitions and a redesigned pause card.</p>
+    <ul>
+      <li>Gameplay, physics, shop and save format unchanged</li>
+      <li>Save namespace <code>happybird.v2.8.0</code></li>
+    </ul>
+    <div class="actions">
+      <a class="btn" href="v2.8.0/">Play v2.8.0</a>
+      <a class="btn secondary" href="https://github.com/LGBTlaogiabacti/web-happy-bird-game/releases/tag/v2.8.0-web">Download zip</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>v2.7.0</h2>
+    <p class="summary"><strong>Performance &amp; Smoothness</strong> — background save writer, frame pacer and fine timer on desktop/Android; bypassed on web.</p>
+    <ul>
+      <li>Audio settings, Gameplay Items loadout and online-content code</li>
+      <li>Save namespace <code>happybird.v2.7.0</code></li>
+    </ul>
+    <div class="actions">
+      <a class="btn" href="v2.7.0/">Play v2.7.0</a>
+      <a class="btn secondary" href="https://github.com/LGBTlaogiabacti/web-happy-bird-game/releases/tag/v2.7.0-web">Download zip</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>v2.6.0</h2>
+    <p class="summary"><strong>Audio Settings &amp; Gameplay Loadout</strong> — volume sliders (0–100, rain 20&nbsp;% quieter) and the Gameplay Items stage before the first run.</p>
+    <ul>
+      <li>Loadout selections persist between runs</li>
+      <li>Save namespace <code>happybird.v2.6.0</code></li>
+    </ul>
+    <div class="actions">
+      <a class="btn" href="v2.6.0/">Play v2.6.0</a>
+      <a class="btn secondary" href="https://github.com/LGBTlaogiabacti/web-happy-bird-game/releases/tag/v2.6.0-web">Download zip</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>v2.5.0</h2>
+    <p class="summary"><strong>Online Content &amp; Dynamic Cosmetics</strong> — online-content downloader with verified/signed cosmetics and Settings → Online Content.</p>
+    <ul>
+      <li>Online downloads disabled on web (single-threaded WASM); offline content complete</li>
+      <li>Save namespace <code>happybird.v2.5.0</code></li>
+    </ul>
+    <div class="actions">
+      <a class="btn" href="v2.5.0/">Play v2.5.0</a>
+      <a class="btn secondary" href="https://github.com/LGBTlaogiabacti/web-happy-bird-game/releases/tag/v2.5.0-web">Download zip</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>v2.4.1 <span class="tag root">Root</span></h2>
+    <p class="summary">The original web edition at the site root: full game, shop/inventory audio update and adaptive layout.</p>
+    <ul>
+      <li>Playable at <code>/</code> (this directory's root)</li>
+      <li>Save namespace <code>happybird.v2.4.1</code></li>
+    </ul>
+    <div class="actions">
+      <a class="btn" href="./">Play v2.4.1</a>
+      <a class="btn secondary" href="https://github.com/LGBTlaogiabacti/web-happy-bird-game/releases/tag/v2.4.1-web">Download zip</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Each build is self-contained and needs no build step — the Pygbag/CPython/pygame-ce runtime is self-hosted.
+  Desktop and Android builds of the same versions are attached to the
+  <a href="https://github.com/LGBTlaogiabacti/web-happy-bird-game/releases">GitHub releases</a>.</p>
+  <p>Controls: Space/Up/W/click/tap to flap · P or Esc pause · M mute · F11 or Enter Fullscreen · A H S T U G B I open panels · L open loadout (v2.6.0+)</p>
+</footer>
+</body>
+</html>
