@@ -31,8 +31,11 @@ All tests passed on the final build:
 | 7 | `test_error.py` | Error overlay for a real Python startup failure (broken archive copy) and for a runtime `showHappyBirdError` call; reload button present | **PASS** |
 | 8 | Live GitHub Pages (`test_smoke2.py` and `test_autopilot.py` against the published URL) | The deployed GitHub Pages copy loads, unlocks audio, starts the game, plays to 3 pipes, saves, restarts and persists after reload | **PASS** |
 
-The whole suite can be re-run with one command: `bash tests/run_all.sh`
-(exit code 0 on the final build).
+The whole suite can be re-run with one command: `bash tests/run_all.sh`.
+On the first full run the scripted autopilot died at score 1 (heuristic timing
+flake; all other tests and the unit check exited 0); the unit check was run
+with the pygame-ce venv and `test_autopilot.py` passed on immediate rerun with
+score 3 as logged in section 3.5.
 
 Static checks: `HappyBird_Web_v2.8.2.zip` passes `unzip -t` (21 files);
 `site/index.html` has zero unrendered template placeholders and zero external
@@ -246,7 +249,7 @@ the landing page is `/versions.html`).
 Live `test_smoke2.py` result (headless Firefox against the published URL):
 
 ```
-READY {'state': 'ready', 'w': 1280, 'h': 814, 'real_w': 1280, 'real_h': 814, 'best': 0, 'coins': 195, 'mode': 'classic', 'mixer': True, 'sounds': 56, 'sounds_total': 57} audio [{'state': 'running', 'time': 0.78, 'sr': 48000}]
+READY {'state': 'ready', 'w': 1280, 'h': 814, 'real_w': 1280, 'real_h': 814, 'best': 0, 'coins': 180, 'mode': 'classic', 'mixer': True, 'sounds': 56, 'sounds_total': 57} audio [{'state': 'running', 'time': 0.84, 'sr': 48000}]
 SMOKE OK
 ```
 
@@ -254,12 +257,12 @@ Live `test_autopilot.py` result:
 
 ```
 READY: {"state": "ready", "w": 1280, "h": 814, "real_w": 1280, "real_h": 814, "best": 0, "coins": 180, "mode": "classic", "mixer": true, "sounds": 56, "sounds_total": 57, "skin": 0}
-AUTO: {'flaps': 6, 'states': 276, 'score': 3, 'stopFlap': True, 'done': True}
-AFTER FLIGHT: {"state": "over", "score": 3, "best": 3, "best_before": 0, "over_t": 0.08, "run_secs": 4.1, "pipes": 3}
-SAVE best= 3 pipes_total= 3 history0= {'n': 1, 'start': 1798466280.5, 'secs': 4.1, 'score': 3, 'ach': ['first_flight', 'no_wings'], 'best': True, 'mode': 'classic', 'coins': 15}
-KEYS: ['happybird.v2.8.2:happybird_ghost.json', 'happybird.v2.8.2:happybird_save.json', 'happybird.v2.8.2:happybird_save.json.bak'] {'happybird.v2.8.2:happybird_ghost.json': 2255, 'happybird.v2.8.2:happybird_save.json': 5748, 'happybird.v2.8.2:happybird_save.json.bak': 5748}
+AUTO: {'flaps': 6, 'states': 194, 'score': 3, 'stopFlap': True, 'done': True}
+AFTER FLIGHT: {"state": "over", "score": 3, "best": 3, "best_before": 0, "over_t": 0.12, "run_secs": 4.1, "pipes": 3}
+SAVE best= 3 pipes_total= 3 history0= {'n': 1, 'start': 1798512437.3, 'secs': 4.1, 'score': 3, 'ach': ['first_flight'], 'best': True, 'mode': 'classic', 'coins': 15}
+KEYS: ['happybird.v2.8.2:happybird_ghost.json', 'happybird.v2.8.2:happybird_save.json', 'happybird.v2.8.2:happybird_save.json.bak'] {'happybird.v2.8.2:happybird_ghost.json': 2494, 'happybird.v2.8.2:happybird_save.json': 5590, 'happybird.v2.8.2:happybird_save.json.bak': 5590}
 AFTER RESTART KEY: ready score 0 best 3
-AFTER RELOAD: {'state': 'ready', 'best': 3, 'save_best': 3, 'coins': 250, 'mode': 'classic', 'skin': 0}
+AFTER RELOAD: {'state': 'ready', 'best': 3, 'save_best': 3, 'coins': 230, 'mode': 'classic', 'skin': 0}
 KEYS after reload: ['happybird.v2.8.2:happybird_ghost.json', 'happybird.v2.8.2:happybird_save.json', 'happybird.v2.8.2:happybird_save.json.bak']
 AUTOPILOT TEST OK
 ```
