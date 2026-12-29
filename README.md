@@ -41,6 +41,7 @@ Each version is a separate static site with its own `localStorage` save namespac
 | v2.7.0 | Performance & Smoothness | <https://lgbtlaogiabacti.github.io/web-happy-bird-game/v2.7.0/> | `v2.7.0/` | [v2.7.0-web](https://github.com/LGBTlaogiabacti/web-happy-bird-game/releases/tag/v2.7.0-web) |
 | v2.8.0 | Premium Interface | <https://lgbtlaogiabacti.github.io/web-happy-bird-game/v2.8.0/> | `v2.8.0/` | [v2.8.0-web](https://github.com/LGBTlaogiabacti/web-happy-bird-game/releases/tag/v2.8.0-web) |
 | v2.8.1 | Interface Refinement | <https://lgbtlaogiabacti.github.io/web-happy-bird-game/v2.8.1/> | `v2.8.1/` | [v2.8.1-web](https://github.com/LGBTlaogiabacti/web-happy-bird-game/releases/tag/v2.8.1-web) |
+| v2.8.2 | Storefront | <https://lgbtlaogiabacti.github.io/web-happy-bird-game/v2.8.2/> | `v2.8.2/` | [v2.8.2-web](https://github.com/LGBTlaogiabacti/web-happy-bird-game/releases/tag/v2.8.2-web) |
 
 The landing page is published at `/versions.html`; `site-multiversion/` is the
 staging tree for the `gh-pages` branch (v2.4.1 at the root, each newer version
