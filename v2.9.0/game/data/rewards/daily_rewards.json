@@ -1,0 +1,99 @@
+{
+  "on_missed": "continue",
+  "cycle": [
+    {
+      "day": 1,
+      "grants": [
+        {
+          "type": "currency",
+          "id": "coins",
+          "amount": 50
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "grants": [
+        {
+          "type": "currency",
+          "id": "coins",
+          "amount": 75
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "grants": [
+        {
+          "type": "currency",
+          "id": "gems",
+          "amount": 3
+        },
+        {
+          "type": "item",
+          "id": "cons_starter_shield",
+          "qty": 1,
+          "fallback": [
+            {
+              "type": "currency",
+              "id": "coins",
+              "amount": 30
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "grants": [
+        {
+          "type": "currency",
+          "id": "coins",
+          "amount": 100
+        }
+      ]
+    },
+    {
+      "day": 5,
+      "grants": [
+        {
+          "type": "currency",
+          "id": "frag_golden",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "day": 6,
+      "grants": [
+        {
+          "type": "currency",
+          "id": "gems",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "day": 7,
+      "grants": [
+        {
+          "type": "item",
+          "id": "acc_laurel",
+          "qty": 1,
+          "fallback": [
+            {
+              "type": "currency",
+              "id": "gems",
+              "amount": 15
+            }
+          ]
+        },
+        {
+          "type": "currency",
+          "id": "coins",
+          "amount": 150
+        }
+      ]
+    }
+  ]
+}

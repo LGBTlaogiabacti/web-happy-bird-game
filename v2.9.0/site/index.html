@@ -1,0 +1,1005 @@
+<html lang="en">
+<script src="./pygbag/pythons.js" type=module id="site" data-python="python3.12" data-LINES=42 data-COLUMNS=132 data-os="snd,gui" async defer>#<!--
+
+print("""
+Loading Happy Bird from game.apk
+    Pygbag Version : 0.9.3
+    Template Version : 0.9.4-happybird
+    Python  : 3.12
+    CDN URL : ./pygbag/
+    Screen  : 400x600
+    Title   : Happy Bird
+    Folder  : game
+    Authors : pgw
+    SPDX-License-Identifier: cookiecutter.spdx
+
+""")
+
+
+import sys
+import asyncio
+import platform
+import tarfile
+from pathlib import Path
+
+# do not rename
+async def custom_site():
+    import embed
+
+    window = platform.window
+    bundle = "game"
+
+    # Where Pygbag mounts the unpacked game archive.
+    appdir = Path(f"/data/data/{bundle}")
+    appdir.mkdir(exist_ok=True)
+
+    # Unpack the packaged game (assets/, data/, systems/, main.py).
+    try:
+        window.hbSetStatus("Unpacking game files...")
+        async with platform.fopen("game.tar.gz", "rb") as archive:
+            tar = tarfile.open(fileobj=archive, mode="r:gz")
+            tar.extractall(path=appdir.as_posix(), filter="tar")
+            tar.close()
+    except Exception as error:
+        window.showHappyBirdError("Could not unpack the game archive: %s" % error)
+        return
+
+    window.hbSetStatus("Starting Python runtime...")
+    platform.run_main(PyConfig, loaderhome=appdir / "assets", loadermain=None)
+
+    # Wait until preloading (images + wasm module compilation) has finished.
+    while embed.counter() < 0:
+        await asyncio.sleep(.1)
+
+    main = appdir / "assets" / "main.py"
+
+    # Browsers only allow audio after a user gesture. Wait for one on the start
+    # screen; the game itself is not started until the click/tap has happened.
+    if not window.hbAudioUnlocked():
+        window.hbShowStart()
+        while not window.hbAudioUnlocked():
+            await asyncio.sleep(.1)
+
+    # The shell needs __file__ / __name__ before sourcing main.py.
+    __import__(__name__).__file__ = main
+    window.hbSetStatus("Warming up the bird...")
+    await TopLevel_async_handler.start_toplevel(platform.shell, console=window.python.config.debug)
+
+    __import__(__name__).__file__ = main
+
+    def ui_callback(pkg):
+        window.hbSetStatus("Loading %s..." % pkg)
+
+    try:
+        await shell.source(main, callback=ui_callback)
+    except Exception as error:
+        import traceback
+        traceback.print_exc()
+        window.showHappyBirdError("Happy Bird failed to start: %s" % error)
+        return
+
+    # shell.source() only queues main.py for Pygbag's async console; it does not
+    # run it yet. Wait until main.py signals that the Game object is alive before
+    # hiding the loading screen. If it never does (for example a syntax error or
+    # a bad import at the top of main.py), show the error overlay instead of a
+    # blank page.
+    import time as _time
+    deadline = _time.time() + 15.0
+    started = False
+    while _time.time() < deadline:
+        if window.hbGameStartedFlag():
+            started = True
+            break
+        if window.hbGameFailed():
+            return
+        await asyncio.sleep(0.1)
+    if not started:
+        if not window.hbGameFailed():
+            window.showHappyBirdError(
+                "Happy Bird did not start. The Python game code (main.py) could not be loaded; " +
+                "check the browser console for the Python error output.")
+        return
+
+    window.hbGameReady()
+    print("happybird.tmpl: done")
+    shell.interactive()
+
+asyncio.run( custom_site() )
+
+# BEGIN BLOCK
+#
+# The comment block above separates the Python prelude from the HTML below.
+# Do not alter the comment lines.
+# =============================================================================
+# --></script><head><!--
+//=============================================================================
+// Happy Bird v2.9.0 web shell.
+//
+// The page around the Pygbag/Python runtime is intentionally minimal: the
+// game canvas fills the whole viewport and behaves like the desktop/Android
+// build (it resizes and rotates to fit the screen, never stretching). Only
+// the loading screen, the click-to-start gate needed for browser audio, and
+// the error screen are drawn in HTML.
+//=============================================================================
+--><script type="application/javascript">
+// END BLOCK
+
+// Available to Python as PyConfig.config / platform.window.config.
+// user_canvas / user_canvas_managed stop Pygbag from moving or styling the
+// canvas: it is sized by CSS to fill the viewport and SDL reads that size.
+config = {
+    xtermjs : "0",
+    _sdl2 : "canvas",
+    user_canvas : 1,
+    user_canvas_managed : 1,
+    gui_divider : 1,
+    ume_block : 1,
+    can_close : 1,
+    archive : "game",
+    gui_debug : 2,
+    cdn : "./pygbag/",
+    autorun : 0,
+    PYBUILD : "3.12",
+    fb_ar   :  0.6667,
+    fb_width : "400",
+    fb_height : "600"
+}
+
+</script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0d2b36">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="Happy Bird v2.9.0 - the original pixel-art flappy adventure, playable in your browser.">
+    <title>Happy Bird v2.9.0</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="favicon.png">
+
+    <style>
+        :root {
+            --hb-vw: 100vw;
+            --hb-vh: 100vh;
+            --sky: #5bbcd6;
+            --ink: #fff7df;
+            --accent: #ffd23f;
+            --accent-deep: #f48024;
+            --line: rgba(255, 255, 255, 0.16);
+            --mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", "DejaVu Sans Mono", Menlo, Consolas, "Liberation Mono", monospace;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: var(--sky);
+            color: var(--ink);
+            font-family: var(--mono);
+            overscroll-behavior: none;
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body { position: fixed; inset: 0; }
+
+        button { font-family: inherit; }
+
+        /* ---- full-viewport game canvas (the game itself, same as the app) -- */
+        #app {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: var(--hb-vw);
+            height: var(--hb-vh);
+            overflow: hidden;
+            background: var(--sky);
+        }
+
+        /* The canvas fills the page at 1:1 CSS pixels. SDL/Pygame paints the
+           game at the viewport's resolution, exactly like resizing the desktop
+           window or rotating the Android app. */
+        canvas#canvas {
+            position: absolute;
+            left: 0;
+            top: 0;
+            display: block;
+            width: var(--hb-vw);
+            height: var(--hb-vh);
+            margin: 0;
+            padding: 0;
+            border: 0;
+            outline: none;
+            background: var(--sky);
+            transform: none;
+            touch-action: none;
+            image-rendering: pixelated;
+            -ms-interpolation-mode: nearest-neighbor;
+        }
+
+        canvas#canvas3d { display: none !important; }
+
+        /* ---- overlays: loading / click-to-start / error ------------------ */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+            overflow: auto;
+            touch-action: pan-y;
+            background:
+                radial-gradient(110% 85% at 50% 0%, #7ad4e6 0%, #55b7d2 46%, #3589a6 100%);
+            color: #20303a;
+        }
+
+        .overlay[hidden] { display: none !important; }
+
+        .hb-card {
+            width: min(440px, 100%);
+            margin: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 14px;
+        }
+
+        .hb-logo {
+            display: block;
+            width: min(330px, 78vw);
+            height: auto;
+            image-rendering: pixelated;
+            filter: drop-shadow(0 4px 0 rgba(20, 45, 60, 0.35));
+        }
+
+        .hb-kicker {
+            margin: 0;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #7a3d10;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+        }
+
+        .hb-title {
+            margin: 0;
+            font-size: clamp(20px, 5.4vw, 28px);
+            line-height: 1.2;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #fff;
+            text-shadow: 0 3px 0 rgba(20, 45, 60, 0.45);
+        }
+
+        .hb-text {
+            margin: 0;
+            max-width: 34ch;
+            font-size: 14px;
+            line-height: 1.55;
+            color: rgba(255, 255, 255, 0.95);
+            text-shadow: 0 1px 0 rgba(20, 45, 60, 0.35);
+        }
+
+        .hb-muted {
+            margin: 0;
+            max-width: 40ch;
+            font-size: 12px;
+            line-height: 1.55;
+            color: rgba(255, 255, 255, 0.8);
+            text-shadow: 0 1px 0 rgba(20, 45, 60, 0.3);
+        }
+
+        .hb-muted code {
+            font-family: var(--mono);
+            font-weight: 700;
+        }
+
+        /* loading bar */
+        .hb-progress-wrap { width: min(320px, 76vw); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+        .hb-progress-track {
+            position: relative;
+            width: 100%;
+            height: 16px;
+            padding: 3px;
+            border-radius: 8px;
+            background: rgba(12, 42, 56, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            overflow: hidden;
+        }
+
+        .hb-progress-track::before {
+            content: "";
+            position: absolute;
+            inset: 3px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.16) 50%, transparent 100%);
+            background-size: 200% 100%;
+            animation: hb-shimmer 1.6s linear infinite;
+        }
+
+        #progress {
+            position: relative;
+            display: block;
+            width: 100%;
+            height: 100%;
+            appearance: none;
+            -webkit-appearance: none;
+            border: none;
+            background: transparent;
+        }
+
+        #progress[hidden] { display: none; }
+        #progress::-webkit-progress-bar { background: transparent; border-radius: 4px; }
+        #progress::-webkit-progress-value { background: linear-gradient(90deg, #6ee7a0, var(--accent)); border-radius: 4px; }
+        #progress::-moz-progress-bar { background: linear-gradient(90deg, #6ee7a0, var(--accent)); border-radius: 4px; }
+
+        #status {
+            min-height: 1.4em;
+            margin: 0;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.5;
+            letter-spacing: 0.04em;
+            color: #143646;
+            overflow-wrap: anywhere;
+        }
+
+        @keyframes hb-shimmer {
+            0% { background-position: 150% 0; }
+            100% { background-position: -50% 0; }
+        }
+
+        /* buttons styled after the game's gold panel buttons */
+        .hb-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-height: 54px;
+            padding: 14px 30px;
+            margin-top: 2px;
+            border: 2px solid #4a2a12;
+            border-radius: 12px;
+            background: linear-gradient(180deg, #ffe678 0%, #ffc83d 55%, #f2a020 100%);
+            color: #2a1a12;
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #8d4f10, 0 10px 0 rgba(20, 45, 60, 0.35), 0 14px 22px rgba(20, 45, 60, 0.35);
+            transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+        }
+
+        .hb-btn:hover { filter: brightness(1.05); }
+        .hb-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #8d4f10, 0 4px 0 rgba(20, 45, 60, 0.35), 0 6px 10px rgba(20, 45, 60, 0.35); }
+        .hb-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+        .hb-link-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 40px;
+            padding: 8px 16px;
+            border: 2px solid rgba(20, 45, 60, 0.45);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.35);
+            color: #143646;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.08s ease;
+        }
+
+        .hb-link-btn:hover { background: rgba(255, 255, 255, 0.6); }
+        .hb-link-btn:active { transform: translateY(1px); }
+        .hb-link-btn:focus-visible { outline: 2px solid #143646; outline-offset: 2px; }
+        .hb-link-btn[hidden] { display: none !important; }
+        .hb-link-btn svg { width: 16px; height: 16px; flex: none; display: block; }
+        .hb-link-btn .icon-exit { display: none; }
+        body.is-fullscreen .hb-link-btn .icon-enter { display: none; }
+        body.is-fullscreen .hb-link-btn .icon-exit { display: block; }
+
+        /* tap-to-start screen */
+        #start-overlay { cursor: pointer; }
+
+        #start-overlay .hb-start-btn {
+            animation: hb-pulse 1.5s ease-in-out infinite;
+        }
+
+        #start-overlay.starting .hb-start-btn {
+            animation: none;
+            filter: saturate(0.65) brightness(0.92);
+            pointer-events: none;
+        }
+
+        #start-overlay.starting .hb-start-note::after {
+            content: " Starting...";
+        }
+
+        #start-overlay.starting .hb-link-btn { pointer-events: none; opacity: 0.6; }
+
+        @keyframes hb-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.045); }
+        }
+
+        .hb-keys {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: rgba(255, 255, 255, 0.92);
+            text-shadow: 0 1px 0 rgba(20, 45, 60, 0.35);
+        }
+
+        .hb-keys li {
+            padding: 5px 9px;
+            border-radius: 7px;
+            border: 1px solid rgba(20, 45, 60, 0.35);
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        .hb-foot {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: max(8px, env(safe-area-inset-bottom));
+            padding: 0 16px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: rgba(255, 255, 255, 0.7);
+            text-align: center;
+            pointer-events: none;
+        }
+
+        /* error screen */
+        #error-overlay {
+            z-index: 40;
+            background: radial-gradient(100% 75% at 50% 0%, #5b2a35 0%, #2a1620 48%, #120a10 100%);
+            color: var(--ink);
+        }
+
+        #error-overlay .hb-title { color: var(--ink); }
+        #error-overlay .hb-text { color: rgba(255, 247, 223, 0.9); }
+        #error-overlay .hb-muted { color: rgba(255, 247, 223, 0.68); }
+
+        .hb-error-icon {
+            width: 58px;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 210, 63, 0.6);
+            background: rgba(0, 0, 0, 0.28);
+            color: var(--accent);
+            font-size: 30px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .hb-error-box {
+            width: 100%;
+            margin: 0;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(0, 0, 0, 0.35);
+            color: #ffe9d6;
+            font-family: var(--mono);
+            font-size: 12px;
+            line-height: 1.55;
+            text-align: left;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+            -webkit-user-select: text;
+            user-select: text;
+        }
+
+        /* Short viewports (phones in landscape, small windows) */
+        @media (max-height: 560px) {
+            .hb-card { gap: 8px; }
+            .hb-logo { width: min(230px, 46vw); }
+            .hb-kicker { font-size: 10px; }
+            .hb-text { font-size: 12px; max-width: 48ch; }
+            .hb-muted { font-size: 11px; line-height: 1.4; }
+            .hb-btn { min-height: 44px; padding: 10px 24px; font-size: 15px; margin-top: 0; }
+            .hb-keys { display: none; }
+            .hb-foot { display: none; }
+        }
+
+        @media (max-width: 420px) and (orientation: landscape) {
+            .hb-card { width: min(560px, 100%); }
+            .hb-logo { width: min(200px, 34vw); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #start-overlay .hb-start-btn,
+            .hb-progress-track::before { animation: none !important; }
+        }
+    </style>
+
+    <script type="application/javascript">
+    /* Early error plumbing + diagnostics. Runs before the Pygbag module so
+       startup failures can be shown on the page instead of a blank canvas. */
+    (function () {
+        "use strict";
+
+        window.__hbLogs = [];
+        window.__hbLog = function (level, args) {
+            try {
+                var list = Array.prototype.slice.call(args).map(function (a) {
+                    if (a instanceof Error) return a.message;
+                    if (typeof a === "string") return a;
+                    try { return JSON.stringify(a); } catch (e) { return String(a); }
+                }).join(" ");
+                window.__hbLogs.push({ level: level, text: list.slice(0, 600), t: Date.now() });
+                if (window.__hbLogs.length > 150) window.__hbLogs.shift();
+            } catch (e) { /* never let logging break the game */ }
+        };
+        ["error", "warn"].forEach(function (level) {
+            var original = console[level];
+            console[level] = function () {
+                window.__hbLog(level, arguments);
+                return original.apply(console, arguments);
+            };
+        });
+
+        window.__hbState = function () {
+            return document.body ? document.body.dataset.state : "loading";
+        };
+
+        window.showHappyBirdError = function (message) {
+            try {
+                if (!document.body) return;
+                var text = String(message == null ? "Unknown error" : message);
+                console.error("[Happy Bird] " + text);
+                var box = document.getElementById("error-message");
+                if (box) box.textContent = text;
+                document.body.dataset.state = "error";
+                ["loading-overlay", "start-overlay"].forEach(function (id) {
+                    var node = document.getElementById(id);
+                    if (node) node.hidden = true;
+                });
+                var err = document.getElementById("error-overlay");
+                if (err) err.hidden = false;
+                var btn = document.getElementById("reload-btn");
+                if (btn) { try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); } }
+            } catch (e) {
+                console.error("showHappyBirdError failed", e);
+            }
+        };
+
+        window.addEventListener("error", function (ev) {
+            var target = ev && ev.target;
+            var msg = (ev && ev.error && ev.error.message) ? ev.error.message
+                    : (ev && ev.message) ? ev.message
+                    : (target && target.src) ? ("Failed to load " + target.src)
+                    : "A script failed to load.";
+            if (window.__hbState() === "loading" || window.__hbState() === "start") {
+                window.showHappyBirdError(msg);
+            } else {
+                window.__hbLog("error", ["window error: " + msg]);
+            }
+        }, true);
+
+        window.addEventListener("unhandledrejection", function (ev) {
+            var reason = ev && ev.reason;
+            var msg = (reason && reason.message) ? reason.message : String(reason || "Unhandled promise rejection");
+            if (window.__hbState() === "loading" || window.__hbState() === "start") {
+                window.showHappyBirdError(msg);
+            } else {
+                window.__hbLog("error", ["unhandled rejection: " + msg]);
+            }
+        });
+
+        // Keep track of Web Audio contexts created by SDL_mixer so tests and
+        // bug reports can confirm whether browser audio unlocked.
+        window.__hbAudioContexts = [];
+        try {
+            var NativeAC = window.AudioContext || window.webkitAudioContext;
+            if (NativeAC) {
+                var TrackedAC = function () {
+                    var ctx = new (Function.prototype.bind.apply(NativeAC, [null].concat(Array.prototype.slice.call(arguments))))();
+                    window.__hbAudioContexts.push(ctx);
+                    return ctx;
+                };
+                TrackedAC.prototype = NativeAC.prototype;
+                window.AudioContext = TrackedAC;
+                if (window.webkitAudioContext) window.webkitAudioContext = TrackedAC;
+            }
+        } catch (e) { /* diagnostics only */ }
+
+        // Diagnostics hook: receives JSON strings from Python and lets Python
+        // consume read-only state requests (window.__hbRequest = 'state').
+        window.hbProbe = function (text) {
+            window.__hbProbe = String(text);
+            window.__hbProbeTime = Date.now();
+        };
+        window.hbGetRequest = function () {
+            var req = window.__hbRequest || null;
+            window.__hbRequest = null;
+            return req;
+        };
+        // Set by main.py just before the game loop starts; polled by the Python
+        // prelude so a top-level failure in main.py shows the error screen.
+        window.__hbGameStarted = false;
+        window.hbGameStarted = function () { window.__hbGameStarted = true; };
+        window.hbGameStartedFlag = function () { return !!window.__hbGameStarted; };
+        window.hbGameFailed = function () { return window.__hbState() === "error"; };
+    })();
+    </script>
+
+</head>
+
+<body data-state="loading">
+    <!-- Pygbag expects this container for file-transfer widgets; it stays hidden. -->
+    <div id="html" hidden></div>
+
+    <div id="app">
+        <canvas class="emscripten" id="canvas" width="400" height="600"
+                oncontextmenu="event.preventDefault()" tabindex="0"
+                aria-label="Happy Bird game canvas"></canvas>
+        <canvas class="emscripten" id="canvas3d" width="400" height="600" hidden></canvas>
+    </div>
+
+    <!-- loading screen -->
+    <div class="overlay" id="loading-overlay" role="status" aria-live="polite">
+        <div class="hb-card">
+            <img class="hb-logo" src="logo.png" alt="Happy Bird" draggable="false">
+            <p class="hb-kicker">Version 2.9.0 &middot; Web Edition</p>
+            <div class="hb-progress-wrap">
+                <div class="hb-progress-track">
+                    <progress id="progress" value="0" max="100" hidden></progress>
+                </div>
+                <div id="status">Loading...</div>
+            </div>
+            <p class="hb-muted" id="loading-hint">First visit downloads the Python runtime and game files (about 23&nbsp;MB). They are cached by your browser afterwards.</p>
+        </div>
+        <div class="hb-foot">Original Happy Bird v2.9.0 &middot; Python + Pygame in WebAssembly</div>
+    </div>
+
+    <!-- click / tap to start (needed to unlock browser audio) -->
+    <div class="overlay" id="start-overlay" role="dialog" aria-modal="true" aria-labelledby="start-title" hidden>
+        <div class="hb-card">
+            <img class="hb-logo" src="logo.png" alt="Happy Bird" draggable="false">
+            <p class="hb-kicker">Version 2.9.0 &middot; Web Edition</p>
+            <h1 class="hb-title" id="start-title">Ready to Flap?</h1>
+            <button class="hb-btn hb-start-btn" id="start-btn" type="button">Tap to Start</button>
+            <p class="hb-text hb-start-note" id="start-note">Click, tap or press <strong>Enter</strong> to start the game and turn on sound.</p>
+            <button class="hb-link-btn" id="fullscreen-btn" type="button" aria-label="Enter fullscreen" title="Toggle fullscreen">
+                <svg class="icon-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/>
+                </svg>
+                <svg class="icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/>
+                </svg>
+                <span class="fs-label">Enter Fullscreen</span>
+            </button>
+            <ul class="hb-keys" aria-label="Controls">
+                <li>SPACE / CLICK / TAP &middot; FLAP</li>
+                <li>P / ESC &middot; PAUSE</li>
+                <li>M &middot; MUTE</li>
+                <li>F11 &middot; FULLSCREEN</li>
+            </ul>
+            <p class="hb-muted">Browsers block sound until you interact with the page, so the game waits for your first click or tap. The game fits your screen in portrait and landscape, just like the desktop and Android builds.</p>
+        </div>
+    </div>
+
+    <!-- error screen -->
+    <div class="overlay" id="error-overlay" role="alertdialog" aria-modal="true" aria-labelledby="error-title" hidden>
+        <div class="hb-card">
+            <div class="hb-error-icon" aria-hidden="true">!</div>
+            <h1 class="hb-title" id="error-title">Something Went Wrong</h1>
+            <p class="hb-text">Happy Bird could not start or stopped unexpectedly. Reload the page to try again.</p>
+            <pre class="hb-error-box" id="error-message"></pre>
+            <button class="hb-btn" id="reload-btn" type="button">Reload Game</button>
+            <p class="hb-muted">If this keeps happening, make sure the whole site was uploaded (including <code>game.tar.gz</code>, <code>logo.png</code> and the <code>pygbag/</code> runtime folder).</p>
+        </div>
+    </div>
+
+    <script type="application/javascript">
+    (function () {
+        "use strict";
+
+        function el(id) { return document.getElementById(id); }
+        function state() { return document.body.dataset.state; }
+        function setState(next) { document.body.dataset.state = next; }
+
+        /* Keep the canvas CSS size equal to the real viewport. SDL reads the
+           canvas size and resizes the game surface itself on every browser
+           resize / rotation, like the native app window. */
+        function syncViewport() {
+            var root = document.documentElement;
+            var vw = Math.max(1, window.innerWidth || root.clientWidth || 1);
+            var vh = Math.max(1, window.innerHeight || root.clientHeight || 1);
+            root.style.setProperty("--hb-vw", vw + "px");
+            root.style.setProperty("--hb-vh", vh + "px");
+        }
+
+        /* ---- fullscreen ------------------------------------------------- */
+        function fsElement() {
+            return document.fullscreenElement || document.webkitFullscreenElement || null;
+        }
+
+        function fsRequest(node) {
+            var fn = node.requestFullscreen || node.webkitRequestFullscreen;
+            if (!fn) return null;
+            try {
+                var p = fn.call(node, { navigationUI: "hide" });
+                if (p && typeof p.catch === "function") {
+                    p.catch(function () {
+                        try { fn.call(node); } catch (e) { /* ignore */ }
+                    });
+                }
+                return p || true;
+            } catch (e) {
+                try { fn.call(node); return true; } catch (e2) { return null; }
+            }
+        }
+
+        function fsExit() {
+            var fn = document.exitFullscreen || document.webkitExitFullscreen;
+            if (!fn) return;
+            try {
+                var p = fn.call(document);
+                if (p && typeof p.catch === "function") p.catch(function () {});
+            } catch (e) { /* ignore */ }
+        }
+
+        function fullscreenAvailable() {
+            var root = document.documentElement;
+            return !!(root.requestFullscreen || root.webkitRequestFullscreen);
+        }
+
+        /* Called by the fullscreen button before the game starts, and by the
+           game itself for F11 (Game.toggle_fullscreen on the web build). */
+        window.toggleHappyBirdFullscreen = function () {
+            if (fsElement()) {
+                fsExit();
+                return false;
+            }
+            if (!fullscreenAvailable()) return false;
+            fsRequest(document.documentElement);
+            return true;
+        };
+
+        function syncFullscreenUi() {
+            var active = !!fsElement();
+            document.body.classList.toggle("is-fullscreen", active);
+            var btn = el("fullscreen-btn");
+            if (btn) {
+                btn.setAttribute("aria-label", active ? "Exit fullscreen" : "Enter fullscreen");
+                btn.title = active ? "Exit fullscreen" : "Enter fullscreen";
+                var label = btn.querySelector(".fs-label");
+                if (label) label.textContent = active ? "Exit Fullscreen" : "Enter Fullscreen";
+            }
+            syncViewport();
+            if (state() === "playing") focusCanvas();
+        }
+
+        function focusCanvas() {
+            var canvas = el("canvas");
+            if (!canvas) return;
+            try { canvas.focus({ preventScroll: true }); } catch (e) { canvas.focus(); }
+        }
+
+        /* ---- overlays driven from the Python prelude --------------------- */
+        window.hbSetStatus = function (text) {
+            var status = el("status");
+            if (status) status.textContent = text || "";
+            if (state() === "loading") {
+                var loading = el("loading-overlay");
+                if (loading) loading.hidden = false;
+            }
+        };
+
+        window.hbAudioUnlocked = function () {
+            return !!(window.MM && window.MM.UME);
+        };
+
+        window.hbShowStart = function () {
+            if (state() === "error") return;
+            setState("start");
+            var loading = el("loading-overlay");
+            if (loading) loading.hidden = true;
+            var start = el("start-overlay");
+            if (start) {
+                start.hidden = false;
+                start.classList.remove("starting");
+            }
+            var btn = el("start-btn");
+            if (btn) { try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); } }
+            var note = el("start-note");
+            if (note) note.innerHTML = 'Click, tap or press <strong>Enter</strong> to start the game and turn on sound.';
+        };
+
+        window.hbGameReady = function () {
+            if (state() === "error") return;
+            var prev = state();
+            ["loading-overlay", "start-overlay", "error-overlay"].forEach(function (id) {
+                var node = el(id);
+                if (node) node.hidden = true;
+            });
+            setState("playing");
+            if (prev !== "playing") {
+                syncViewport();
+                focusCanvas();
+                window.setTimeout(focusCanvas, 120);
+            }
+            // Console handle for troubleshooting; not needed for normal play.
+            window.__happybirdReady = true;
+        };
+
+        function unlockAudio() {
+            // Pygbag's own unlocker retries empty.ogg; doing it here inside the
+            // click handler makes the unlock immediate on the first tap.
+            if (window.MM && window.MM.UME) return;
+            try {
+                var cdn = (config && config.cdn) ? config.cdn : "./pygbag/";
+                var probe = new Audio(cdn + "empty.ogg");
+                probe.preload = "auto";
+                var p = probe.play();
+                if (p && typeof p.then === "function") {
+                    p.then(function () {
+                        if (window.MM) window.MM.UME = true;
+                    }).catch(function () {
+                        // The click is still a valid user gesture for SDL's
+                        // audio context in most browsers; let the game start.
+                        if (window.MM) window.MM.UME = true;
+                    });
+                } else {
+                    if (window.MM) window.MM.UME = true;
+                }
+            } catch (e) {
+                if (window.MM) window.MM.UME = true;
+            }
+        }
+
+        function startFromGesture() {
+            if (state() !== "start") return;
+            var start = el("start-overlay");
+            if (start && start.classList.contains("starting")) return;
+            if (start) start.classList.add("starting");
+            var note = el("start-note");
+            if (note) note.textContent = "Starting Happy Bird and turning on sound...";
+            unlockAudio();
+        }
+
+        /* ---- wiring ------------------------------------------------------ */
+        function init() {
+            var canvas = el("canvas");
+
+            if (el("start-btn")) {
+                el("start-btn").addEventListener("click", function (ev) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    startFromGesture();
+                });
+            }
+            if (el("fullscreen-btn")) {
+                el("fullscreen-btn").addEventListener("click", function (ev) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    window.toggleHappyBirdFullscreen();
+                    this.blur();
+                });
+            }
+            if (fullscreenAvailable()) {
+                el("fullscreen-btn").hidden = false;
+            } else {
+                el("fullscreen-btn").hidden = true;
+            }
+            if (el("reload-btn")) {
+                el("reload-btn").addEventListener("click", function () { window.location.reload(); });
+            }
+            if (el("start-overlay")) {
+                el("start-overlay").addEventListener("click", function (ev) {
+                    ev.preventDefault();
+                    startFromGesture();
+                });
+            }
+
+            // Keyboard start (Enter / Space) without letting the page scroll.
+            window.addEventListener("keydown", function (ev) {
+                var code = ev.code || ev.key;
+                if (state() === "start" && (code === "Enter" || code === "NumpadEnter" || code === "Space" || ev.key === " " || ev.key === "Enter")) {
+                    ev.preventDefault();
+                    if (ev.repeat) return;
+                    startFromGesture();
+                    return;
+                }
+                if (state() === "playing") {
+                    var t = ev.target;
+                    var typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
+                    if (!typing && (code === "Space" || code === "ArrowUp" || code === "ArrowDown" || code === "ArrowLeft" || code === "ArrowRight" || code === "PageUp" || code === "PageDown" || code === "Home" || code === "End")) {
+                        ev.preventDefault();
+                    }
+                }
+            }, { passive: false });
+
+            // Stop rubber-banding, pinch zoom and accidental double-tap zoom
+            // while playing. Overlays may still scroll if their text overflows.
+            window.addEventListener("wheel", function (ev) {
+                if (ev.ctrlKey) ev.preventDefault();
+            }, { passive: false });
+            document.addEventListener("touchmove", function (ev) {
+                if (ev.touches && ev.touches.length > 1) ev.preventDefault();
+            }, { passive: false });
+            document.addEventListener("gesturestart", function (ev) { ev.preventDefault(); });
+            document.addEventListener("dblclick", function (ev) {
+                if (state() !== "error") ev.preventDefault();
+            }, { passive: false });
+            if (canvas) {
+                canvas.addEventListener("contextmenu", function (ev) { ev.preventDefault(); });
+                canvas.addEventListener("pointerdown", function () { focusCanvas(); }, { passive: true });
+                canvas.addEventListener("touchstart", function () { focusCanvas(); }, { passive: true });
+            }
+
+            ["fullscreenchange", "webkitfullscreenchange"].forEach(function (name) {
+                document.addEventListener(name, syncFullscreenUi);
+            });
+            window.addEventListener("resize", syncViewport, { passive: true });
+            window.addEventListener("orientationchange", function () {
+                syncViewport();
+                window.setTimeout(syncViewport, 120);
+                window.setTimeout(syncViewport, 400);
+            }, { passive: true });
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener("resize", syncViewport, { passive: true });
+            }
+            document.addEventListener("visibilitychange", function () {
+                if (!document.hidden) syncViewport();
+            });
+            if (window.ResizeObserver) {
+                try { new ResizeObserver(syncViewport).observe(document.documentElement); } catch (e) { /* optional */ }
+            }
+            syncViewport();
+            syncFullscreenUi();
+
+            // If loading is unusually slow, update the hint instead of failing.
+            window.setTimeout(function () {
+                if (state() === "loading") {
+                    var hint = el("loading-hint");
+                    if (hint) hint.textContent = "Still loading. The first visit downloads about 23 MB of runtime and game data; later visits are much faster.";
+                }
+            }, 30000);
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", init);
+        } else {
+            init();
+        }
+        syncViewport();
+
+        // Expose for tests / debugging.
+        window.__hbSyncViewport = syncViewport;
+    })();
+    </script>
+</body>
+</html>
