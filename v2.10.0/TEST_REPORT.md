@@ -284,7 +284,50 @@ v2.10.0 test run and compared with the v2.10.0 desktop source layout:
 
 ### 3.9 Published GitHub Pages smoke test
 
-_Pending live verification after publishing `v2.10.0/` to the `gh-pages` branch._
+Published from the multi-version `gh-pages` branch at
+<https://lgbtlaogiabacti.github.io/web-happy-bird-game/v2.10.0/> (v2.4.1 remains
+at the root; the landing page is `/versions.html`). Three browser suites were
+run against the live URL in headless Firefox:
+
+- `test_smoke2.py` — **PASS** (`SMOKE OK`, ready 1280×814, mixer running,
+  56/57 cues, audio context `running` at 48 kHz).
+- `test_autopilot.py` — **PASS** (`AUTOPILOT TEST OK`): 3 pipes scored, game
+  over, save + ghost written under the `happybird.v2.10.0:` namespace, restart
+  and reload persistence.
+- `test_ui.py` — **PASS** (`UI TEST OK`): every top-bar screen including the
+  v2.10.0 Achievement Gallery opened and closed via trusted clicks; mute/skin,
+  Power-Up loadout → run → pause → resume → crash → restart → Classic, and
+  reload persistence all passed.
+
+Live excerpts:
+
+```
+READY {'state': 'ready', 'w': 1280, 'h': 814, 'real_w': 1280, 'real_h': 814, 'best': 0, 'coins': 185, 'mode': 'classic', 'mixer': True, 'sounds': 56, 'sounds_total': 57} audio [{'state': 'running', 'time': 0.81, 'sr': 48000}]
+SMOKE OK
+
+AUTO: {'flaps': 6, 'states': 271, 'score': 3, 'stopFlap': True, 'done': True}
+AFTER FLIGHT: {"state": "over", "score": 3, "best": 3, "best_before": 0, "over_t": 0.05, "run_secs": 4.14, "pipes": 4}
+KEYS: ['happybird.v2.10.0:happybird_ghost.json', 'happybird.v2.10.0:happybird_save.json', 'happybird.v2.10.0:happybird_save.json.bak']
+AFTER RELOAD: {'state': 'ready', 'best': 3, 'save_best': 3, 'coins': 240, 'mode': 'classic', 'skin': 0}
+AUTOPILOT TEST OK
+
+icon achievements -> view achievements
+after loadout confirm -> ready powerup view game
+powerup start (after loadout) -> play powerup pipes 2
+paused -> True play
+after fall -> over score 0 over_t 0.13
+back to -> game classic
+AFTER RELOAD: {'state': 'ready', 'mode': 'classic', 'muted': True, 'save_muted': True, 'skin': 0, 'best': 0, 'coins': 210}
+UI TEST OK
+```
+
+The published `v2.10.0/index.html` and `v2.10.0/game.tar.gz` hash-match the
+local `site/` build (SHA-256 `8b287637…` and `e53ce05c…`); the landing
+`versions.html` lists v2.10.0 as Latest. The release assets attached to
+`v2.10.0-web` download and hash-match the local artifacts. The full local
+suite (`test_resize.py`, `test_scaled.py`, `test_error.py`, and the unit test
+in addition to the three suites above) passed against `site/` before
+publication.
 
 ## 4. Not covered / limitations of testing
 
