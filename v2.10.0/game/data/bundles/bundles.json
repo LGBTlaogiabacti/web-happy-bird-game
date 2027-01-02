@@ -1,0 +1,107 @@
+{
+ "bundles": [
+  {
+   "id": "bundle_cosmic",
+   "name": "Cosmic Bundle",
+   "description": "A cosmic bird with a wizard hat, a star trail and storm clouds.",
+   "items": [
+    "bird_cosmic",
+    "acc_wizard_hat",
+    "trail_stars",
+    "cloud_storm"
+   ],
+   "price": {
+    "coins": 1820,
+    "frag_cosmic": 6
+   },
+   "rarity": "epic",
+   "order": 10,
+   "unlock_conditions": [
+    {
+     "type": "weather",
+     "id": "cosmic"
+    }
+   ]
+  },
+  {
+   "id": "bundle_aurora",
+   "name": "Aurora Bundle",
+   "description": "The northern lights, as a bird, a cloud and a ribbon.",
+   "items": [
+    "bird_aurora",
+    "cloud_aurora",
+    "trail_ribbon"
+   ],
+   "price": {
+    "frag_aurora": 8,
+    "gems": 36
+   },
+   "order": 11,
+   "unlock_conditions": [
+    {
+     "type": "weather",
+     "id": "aurora"
+    }
+   ]
+  },
+  {
+   "id": "bundle_winter",
+   "name": "Winter Bundle",
+   "description": "Everything you need for the Winter Festival.",
+   "items": [
+    "acc_santa_hat",
+    "bird_frost",
+    "trail_snow",
+    "pipe_ice"
+   ],
+   "price": {
+    "coins": 1120
+   },
+   "availability": {
+    "type": "seasonal",
+    "event": "winter"
+   },
+   "order": 12
+  },
+  {
+   "id": "bundle_sweet",
+   "name": "Sweetheart Bundle",
+   "description": "Pink, cute and a little bit fancy.",
+   "items": [
+    "bird_rose",
+    "acc_bowtie",
+    "trail_hearts",
+    "cloud_pink"
+   ],
+   "price": {
+    "coins": 790
+   },
+   "order": 13
+  },
+  {
+   "id": "bundle_starter",
+   "name": "Starter Pack",
+   "description": "Consumables for Power-Up Mode. Can be bought again.",
+   "type": "pack",
+   "items": [
+    {
+     "id": "cons_starter_shield",
+     "qty": 3
+    },
+    {
+     "id": "cons_score_booster",
+     "qty": 2
+    },
+    {
+     "id": "cons_coin_booster",
+     "qty": 2
+    }
+   ],
+   "price": {
+    "coins": 400
+   },
+   "rarity": "uncommon",
+   "order": 14
+  }
+ ]
+}
